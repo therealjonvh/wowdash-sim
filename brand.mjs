@@ -11,8 +11,8 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 // ---- Settings ------------------------------------------------------------------
 const SITE_NAME = "WoWDash";
-// The WoW Keep (WoWDash's Discord). Swap for a permanent invite link (discord.gg/...) when there is one.
-const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.com/channels/1312654774868381776";
+// The WoW Keep, WoWDash's Discord.
+const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.gg/KK63uWuY7U";
 // Where "source code" points: our build recipe (MIT: the source of what we serve, credited to WoWSims).
 const SOURCE_URL = "https://github.com/therealjonvh/wowdash-sim";
 // The third toolbar link (WoWSims' Patreon spot): back to WoWDash. Relative, so it works on any domain.
