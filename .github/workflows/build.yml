@@ -1,0 +1,132 @@
+# Builds the WoWDash Forever sim from WoWSims' source and publishes it as the "latest" release.
+#
+# Each run checks out a fresh copy of wowsims/forever (so there is never anything to merge),
+# applies our patches from patches/, builds it with icons decoded from Blizzard's game files,
+# and attaches forever.tar.gz to the release. The WoWDash site downloads that file
+# (npm run sims:fetch) and removes the last outside links before serving it.
+name: Build WoWDash sim
+
+on:
+    workflow_dispatch:
+        inputs:
+            ref:
+                description: WoWSims commit, tag or branch to build
+                default: master
+    schedule:
+        # Mondays, 4:23 am Eastern: picks up the week's class fixes and patch updates.
+        - cron: '23 9 * * 1'
+    push:
+        branches: [wowdash]
+
+permissions:
+    contents: write
+
+concurrency:
+    group: build
+    cancel-in-progress: false
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        env:
+            # Our own Blizzard-backed character lookup (src/server/app.ts in wow-dashboard). Same site, so a relative URL.
+            ARMORY_API_URL: /api/sim-armory
+        steps:
+            - name: Checkout WoWDash recipe
+              uses: actions/checkout@v5
+              with:
+                  path: wowdash
+
+            - name: Checkout WoWSims source
+              uses: actions/checkout@v5
+              with:
+                  repository: wowsims/forever
+                  ref: ${{ inputs.ref || 'master' }}
+                  path: sim
+                  # The build names the commit and each spec's last change from the history.
+                  fetch-depth: 0
+                  filter: blob:none
+
+            - name: Apply WoWDash patches
+              working-directory: sim
+              run: |
+                  shopt -s nullglob
+                  for p in ../wowdash/patches/*.patch; do
+                    echo "Applying $(basename "$p")"
+                    git apply --3way "$p"
+                  done
+
+            - name: Install Go
+              uses: actions/setup-go@v6
+              with:
+                  go-version-file: sim/go.mod
+                  cache-dependency-path: sim/go.sum
+
+            - name: Install protoc
+              run: |
+                  v=$(grep -A3 "^    version:" sim/.github/actions/setup-protoc/action.yml | grep -oE "default: '[0-9.]+'" | grep -oE "[0-9.]+")
+                  curl -fsSL --retry 5 -o "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$v/protoc-$v-linux-x86_64.zip"
+                  python3 -m zipfile -e "$RUNNER_TEMP/protoc.zip" "$RUNNER_TEMP/protoc"
+                  chmod +x "$RUNNER_TEMP/protoc/bin/protoc"
+                  echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+                  plugin=$(grep -oE 'protoc-gen-go@v[0-9.]+' sim/.github/workflows/run_tests.yml | head -1)
+                  go install "google.golang.org/protobuf/cmd/$plugin"
+
+            - name: Install Node
+              uses: actions/setup-node@v5
+              with:
+                  node-version-file: sim/.nvmrc
+                  cache: npm
+                  cache-dependency-path: sim/package-lock.json
+
+            - name: Install binaryen (smaller sim engine)
+              run: sudo apt-get update && sudo apt-get install -y binaryen
+
+            - name: Install packages
+              working-directory: sim
+              run: npm ci
+
+            - name: Restore icons
+              id: icons-cache
+              uses: actions/cache@v4
+              with:
+                  path: sim/assets/icons
+                  key: icons-${{ hashFiles('sim/assets/database/db.bin', 'sim/assets/database/leftover_db.bin', 'sim/tools/icons/**') }}
+
+            - name: Decode icons from Blizzard's game files
+              if: steps.icons-cache.outputs.cache-hit != 'true'
+              working-directory: sim
+              continue-on-error: true
+              timeout-minutes: 15
+              run: make icons
+
+            - name: Build
+              working-directory: sim
+              run: |
+                  go build -o "$RUNNER_TEMP/wowsimcli" ./cmd/wowsimcli
+                  WOWSIMCLI="$RUNNER_TEMP/wowsimcli" make dist/forever/.dirstamp
+
+            - name: Package
+              run: |
+                  sha=$(git -C sim rev-parse HEAD)
+                  cat > sim/dist/forever/WOWDASH-BUILD.json <<EOF
+                  {"wowsims_commit": "$sha", "recipe_commit": "${{ github.sha }}", "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+                  EOF
+                  cp sim/LICENSE sim/dist/forever/WOWSIMS-LICENSE.txt
+                  tar -czf forever.tar.gz -C sim/dist forever
+                  ls -lh forever.tar.gz
+                  echo "SHA=$sha" >> "$GITHUB_ENV"
+                  echo "ICONS=$(ls sim/dist/forever/assets/icons 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
+
+            - name: Publish release "latest"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  notes="Built from wowsims/forever@${SHA} with WoWDash recipe ${GITHUB_SHA}. ${ICONS} icons decoded from Blizzard's game files."
+                  if gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+                    gh release upload latest forever.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+                    gh release edit latest --notes "$notes" --repo "$GITHUB_REPOSITORY"
+                  else
+                    gh release create latest forever.tar.gz --title "WoWDash Forever sim" --notes "$notes" --target wowdash --repo "$GITHUB_REPOSITORY"
+                  fi
