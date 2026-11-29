@@ -15,6 +15,8 @@ const SITE_NAME = "WoWDash";
 const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.com/channels/1312654774868381776";
 // Where "source code" points: our build recipe (MIT: the source of what we serve, credited to WoWSims).
 const SOURCE_URL = "https://github.com/therealjonvh/wowdash-sim";
+// The third toolbar link (WoWSims' Patreon spot): back to WoWDash. Relative, so it works on any domain.
+const SITE_HOME = "/";
 
 // WoWDash palette (src/styles/global.css on the site).
 const COLORS = {
@@ -67,18 +69,28 @@ edit("assets/locales/en/translation.json", "titles and texts", chain(
   swap('"title": "Welcome to WoWSims"', `"title": "Welcome to the ${SITE_NAME} sim"`),
   swap('"discord": "Join us on Discord"', '"discord": "Join The WoW Keep on Discord"'),
   swap('"github": "Contribute on GitHub"', `"github": "Source code (built on the open-source WoWSims engine)"`),
+  swap('"patreon": "Support us on Patreon"', `"patreon": "Back to ${SITE_NAME}"`),
 ));
 
 // ---- 3. Links: our Discord and source; no Patreon, bug tracker or app download ---
 edit("ui/sim/constants/other.ts", "links", chain(
   (s) => s.replace(/export const DISCORD_URL = '[^']*';/, `export const DISCORD_URL = '${DISCORD_URL}';`),
   (s) => s.replace(/export const ISSUES_REPO: string = [^;]+;/, "export const ISSUES_REPO: string = '';"),
-  // Toolbar socials: Discord + source code only.
+  // Toolbar links: our Discord, our source code, and WoWDash itself in the third (labelled) spot,
+  // where WoWSims has Patreon. Keep three entries in this order: their tests read SOCIALS[0..2].
   (s) => s.replace(
     /export const SOCIALS = \[[\s\S]*?\] as const;/,
     `export const SOCIALS = [
 	{ key: 'discord', href: DISCORD_URL, className: 'ui-social-link', icon: 'discord', tooltip: 'info.discord' },
-	{ key: 'github', href: '${SOURCE_URL}', className: 'ui-social-link', icon: 'github', tooltip: 'info.github', label: ' Source' },
+	{ key: 'github', href: '${SOURCE_URL}', className: 'ui-social-link', icon: 'github', tooltip: 'info.github' },
+	{
+		key: 'patreon',
+		href: '${SITE_HOME}',
+		className: 'ui-social-link',
+		icon: 'battle-net',
+		tooltip: 'info.patreon',
+		label: ' ${SITE_NAME}',
+	},
 ] as const;`,
   ),
 ));
