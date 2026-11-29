@@ -59,6 +59,9 @@ jobs:
 
             - name: WoWDash branding
               working-directory: sim
+              env:
+                  # Set the repository variable SITE_ORIGIN (Settings -> Variables -> Actions) once the site has its domain.
+                  WOWDASH_SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
               run: node ../wowdash/brand.mjs
 
             - name: Install Go

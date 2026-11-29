@@ -101,14 +101,21 @@ edit("ui/app/header/SimToolbar/SimToolbar.tsx", "toolbar download button",
 edit("ui/app/NoticeNativeSim.tsx", "download pop-up",
   swap("if (!ready || sim.isNative || isDevMode() || hasSeenNotice) return;", "if (true || !ready || sim.isNative || isDevMode() || hasSeenNotice) return;"));
 
-// ---- 4. Page metadata: don't point search engines at wowsims.com -----------------
+// ---- 4. Page metadata: point search engines and link previews at our site, not wowsims.com --
+// WOWDASH_SITE_ORIGIN = the live site, e.g. https://wowdash.gg (no trailing slash). Until the site has
+// its domain, links are left relative (/forever/...), which still keeps them off wowsims.com.
+const ORIGIN = (process.env.WOWDASH_SITE_ORIGIN || "").replace(/\/$/, "");
+edit("tools/vite/spec_pages.mts", "canonical links on spec pages",
+  (s) => s.replace(/const SITE_ORIGIN = '[^']*';/, `const SITE_ORIGIN = '${ORIGIN}';`));
 for (const page of ["ui/index.html", "ui/index_template.html"]) {
   edit(page, `metadata in ${page}`, chain(
-    (s) => s.replace(/^[ \t]*<(link|meta)[^>]*https:\/\/www\.wowsims\.com[^>]*>[ \t]*\r?\n/gm, ""),
-    (s) => s.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>[ \t]*\r?\n/, ""),
+    swapAll("https://www.wowsims.com", ORIGIN),
     swapAll("<title>WoWSims", `<title>${SITE_NAME}`),
   ));
 }
+// The landing page's structured data describes WoWSims' own site; drop it.
+edit("ui/index.html", "landing structured data",
+  (s) => s.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>[ \t]*\r?\n/, ""));
 
 console.log(`WoWDash branding: ${applied} file(s) changed.`);
 if (missed.length) {
