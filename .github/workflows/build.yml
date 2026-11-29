@@ -108,6 +108,8 @@ jobs:
             - name: Build
               working-directory: sim
               run: |
+                  # Generated Go code the CLI needs (make icons also makes it, but is skipped when icons are cached).
+                  make sim/core/proto/api.pb.go
                   go build -o "$RUNNER_TEMP/wowsimcli" ./cmd/wowsimcli
                   WOWSIMCLI="$RUNNER_TEMP/wowsimcli" make dist/forever/.dirstamp
 
