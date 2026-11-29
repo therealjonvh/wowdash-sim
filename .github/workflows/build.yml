@@ -1,7 +1,7 @@
 # Builds the WoWDash Forever sim from WoWSims' source and publishes it as the "latest" release.
 #
 # Each run checks out a fresh copy of wowsims/forever (so there is never anything to merge),
-# applies our patches from patches/, builds it with icons decoded from Blizzard's game files,
+# applies our patches from patches/ and our branding (brand.mjs), builds it with icons decoded from Blizzard's game files,
 # and attaches forever.tar.gz to the release. The WoWDash site downloads that file
 # (npm run sims:fetch) and removes the last outside links before serving it.
 name: Build WoWDash sim
@@ -56,6 +56,10 @@ jobs:
                     echo "Applying $(basename "$p")"
                     git apply --3way "$p"
                   done
+
+            - name: WoWDash branding
+              working-directory: sim
+              run: node ../wowdash/brand.mjs
 
             - name: Install Go
               uses: actions/setup-go@v6
