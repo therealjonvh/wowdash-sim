@@ -1,0 +1,182 @@
+/*
+  Hit Cap theme for the WoWSims Forever UI.
+
+  brand.mjs copies this file to ui/styles/hitcap-theme.css and imports it after every other
+  stylesheet. It is not inside a CSS layer, so it wins over WoWSims' layered styles without
+  needing !important. Styling only: no layout changes, so weekly WoWSims updates rarely break it.
+
+  Background images: put them on the Hit Cap site at public/hitcap/bg/ (WebP, 1920px+ wide).
+    default.webp       used by every sim without its own picture
+    <class>.webp       e.g. warrior.webp, mage.webp (see the class list below)
+  A missing file is simply skipped: the gold glow underneath still shows.
+*/
+
+:root {
+  /* Hit Cap palette (same values as the site's src/styles/global.css) */
+  --hc-bg: #0a0c10;
+  --hc-bg-deep: #07090d;
+  --hc-panel: #11151c;
+  --hc-panel-alt: #151b26;
+  --hc-raised: #181e29;
+  --hc-border: #262e3d;
+  --hc-border-strong: #3a4357;
+  --hc-text: #e8ecf3;
+  --hc-text-soft: #c9d1df;
+  --hc-muted: #9aa5b8;
+  --hc-gold: #f2b83b;
+  --hc-gold-bg: #2a2110;
+  --hc-gold-line: #5a4a1c;
+
+  --hc-font-body: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --hc-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --hc-font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* Background picture shown behind the sim (overridden per class below). */
+  --hc-bg-image: url("/hitcap/bg/default.webp");
+
+  /* WoWSims tokens, remapped to Hit Cap */
+  --color-background: var(--hc-bg);
+  --color-foreground: var(--hc-text);
+  --color-surface: var(--hc-panel);
+  --color-surface-border: var(--hc-border);
+  --color-surface-raised: var(--hc-raised);
+  --color-overlay: var(--hc-panel-alt);
+  --color-panel: color-mix(in srgb, var(--hc-panel) 88%, transparent);
+  --color-panel-hover: color-mix(in srgb, var(--hc-panel-alt) 92%, transparent);
+  --color-border: var(--hc-border-strong);
+  --color-border-muted: var(--hc-border);
+  --color-brand: var(--hc-gold);
+  --color-muted: var(--hc-muted);
+  --color-link: var(--hc-text-soft);
+  --color-link-hover: var(--hc-gold);
+  --color-secondary: var(--hc-raised);
+  --color-secondary-hover: var(--hc-panel-alt);
+  --color-secondary-active: var(--hc-border-strong);
+
+  --font-sans: var(--hc-font-body);
+  --font-mono: var(--hc-font-mono);
+  --default-font-family: var(--hc-font-body);
+
+  /* Soft corners instead of WoWSims' square boxes */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-focus-ring: 0 0 0 2px color-mix(in srgb, var(--hc-gold) 45%, transparent);
+  --shadow-focus-link: 0 0 0 2px color-mix(in srgb, var(--hc-gold) 45%, transparent);
+}
+
+/* Every sim: gold is the main color for all classes; the class color becomes a small accent. */
+.sim-ui {
+  --hc-class: var(--theme-color, var(--hc-gold));
+  --color-primary: var(--hc-gold);
+  --color-primary-foreground: var(--hc-bg);
+  --color-primary-disabled-foreground: var(--hc-bg);
+
+  --theme-background-color: var(--hc-bg-deep);
+  --theme-background-opacity: 0.84;
+  --theme-background-image:
+    var(--hc-bg-image),
+    radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--hc-gold) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 100% 100%, color-mix(in srgb, var(--hc-class) 12%, transparent), transparent 70%),
+    linear-gradient(var(--hc-bg-deep), var(--hc-bg-deep));
+}
+/* WoWSims paints the backdrop on a fixed, full-screen .sim-ui::before (cover, no repeat). */
+.sim-ui::before { background-position: center top; }
+
+/* Per-class pictures. Add or remove lines freely; a missing file is skipped. */
+.sim-ui[class*="-warrior-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warrior.webp"); }
+.sim-ui[class*="-paladin-sim-ui"] { --hc-bg-image: url("/hitcap/bg/paladin.webp"); }
+.sim-ui[class*="-hunter-sim-ui"] { --hc-bg-image: url("/hitcap/bg/hunter.webp"); }
+.sim-ui[class*="-rogue-sim-ui"] { --hc-bg-image: url("/hitcap/bg/rogue.webp"); }
+.sim-ui[class*="-priest-sim-ui"] { --hc-bg-image: url("/hitcap/bg/priest.webp"); }
+.sim-ui[class*="-shaman-sim-ui"] { --hc-bg-image: url("/hitcap/bg/shaman.webp"); }
+.sim-ui[class*="-mage-sim-ui"] { --hc-bg-image: url("/hitcap/bg/mage.webp"); }
+.sim-ui[class*="-warlock-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warlock.webp"); }
+.sim-ui[class*="-druid-sim-ui"] { --hc-bg-image: url("/hitcap/bg/druid.webp"); }
+
+/* ---- Type ------------------------------------------------------------------- */
+body {
+  font-family: var(--hc-font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  background-color: var(--hc-bg);
+}
+
+/* WoWSims spaces every letter out by 1px; Hit Cap uses normal spacing. */
+* { letter-spacing: normal; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--hc-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h1, h2, h3 { color: var(--hc-gold); }
+
+/* Numbers line up in columns */
+.ui-table, .ui-table-cell, [class*="stat"], [class*="metric"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tabs: condensed caps with a gold underline ------------------------------ */
+.ui-tab {
+  font-family: var(--hc-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--hc-muted);
+}
+.ui-tab:hover { color: var(--hc-text); }
+.ui-tab[data-active] { color: var(--hc-gold); }
+.ui-tab[data-active]::after { height: 2px; background: var(--hc-gold); }
+
+/* ---- Panels and boxes ----------------------------------------------------------- */
+.ui-box:not([data-border="none"]) {
+  border-color: var(--hc-border);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--hc-panel) 82%, transparent);
+  backdrop-filter: blur(6px);
+}
+.ui-content-block-header {
+  border-bottom: 2px solid var(--hc-gold-line);
+  font-family: var(--hc-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hc-gold);
+}
+
+/* ---- Buttons ------------------------------------------------------------------- */
+.ui-button {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+.ui-button-link { color: var(--hc-text-soft); }
+.ui-button-link:hover { color: var(--hc-gold); }
+
+/* ---- Tables -------------------------------------------------------------------- */
+.ui-table { border-radius: var(--radius-md); overflow: hidden; }
+.ui-table-header-cell {
+  font-family: var(--hc-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hc-muted);
+  background-color: var(--hc-panel-alt);
+}
+
+/* ---- Inputs -------------------------------------------------------------------- */
+input, select, textarea {
+  border-radius: var(--radius-sm);
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+  border-color: var(--hc-gold);
+}
+
+/* ---- Scrollbars ------------------------------------------------------------------ */
+* { scrollbar-color: var(--hc-gold-line) var(--hc-bg); }
+*::-webkit-scrollbar-thumb { background-color: var(--hc-gold-line); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background-color: var(--hc-gold); }

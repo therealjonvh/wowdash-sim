@@ -1,10 +1,10 @@
-# Builds the WoWDash Forever sim from WoWSims' source and publishes it as the "latest" release.
+# Builds the Hit Cap Forever sim from WoWSims' source and publishes it as the "latest" release.
 #
 # Each run checks out a fresh copy of wowsims/forever (so there is never anything to merge),
 # applies our patches from patches/ and our branding (brand.mjs), builds it with icons decoded from Blizzard's game files,
-# and attaches forever.tar.gz to the release. The WoWDash site downloads that file
+# and attaches forever.tar.gz to the release. The Hit Cap site downloads that file
 # (npm run sims:fetch) and removes the last outside links before serving it.
-name: Build WoWDash sim
+name: Build Hit Cap sim
 
 on:
     workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
             # Our own Blizzard-backed character lookup (src/server/app.ts in wow-dashboard). Same site, so a relative URL.
             ARMORY_API_URL: /api/sim-armory
         steps:
-            - name: Checkout WoWDash recipe
+            - name: Checkout Hit Cap recipe
               uses: actions/checkout@v5
               with:
                   path: wowdash
@@ -48,7 +48,7 @@ jobs:
                   fetch-depth: 0
                   filter: blob:none
 
-            - name: Apply WoWDash patches
+            - name: Apply Hit Cap patches
               working-directory: sim
               run: |
                   shopt -s nullglob
@@ -57,7 +57,7 @@ jobs:
                     git apply --3way "$p"
                   done
 
-            - name: WoWDash branding
+            - name: Hit Cap branding
               working-directory: sim
               env:
                   # Set the repository variable SITE_ORIGIN (Settings -> Variables -> Actions) once the site has its domain.
@@ -132,10 +132,10 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  notes="Built from wowsims/forever@${SHA} with WoWDash recipe ${GITHUB_SHA}. ${ICONS} icons decoded from Blizzard's game files."
+                  notes="Built from wowsims/forever@${SHA} with Hit Cap recipe ${GITHUB_SHA}. ${ICONS} icons decoded from Blizzard's game files."
                   if gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
                     gh release upload latest forever.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
                     gh release edit latest --notes "$notes" --repo "$GITHUB_REPOSITORY"
                   else
-                    gh release create latest forever.tar.gz --title "WoWDash Forever sim" --notes "$notes" --target wowdash --repo "$GITHUB_REPOSITORY"
+                    gh release create latest forever.tar.gz --title "Hit Cap Forever sim" --notes "$notes" --target wowdash --repo "$GITHUB_REPOSITORY"
                   fi

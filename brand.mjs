@@ -1,24 +1,28 @@
 #!/usr/bin/env node
 /**
- * WoWDash branding for the WoWSims Forever source. Run from the WoWSims checkout before building:
+ * Hit Cap branding for the WoWSims Forever source. Run from the WoWSims checkout before building:
  *   node ../wowdash/brand.mjs
  *
  * Every change is a targeted find-and-replace, so WoWSims updates elsewhere never conflict.
  * If WoWSims moves something we look for, that change is skipped with a warning (the build
  * still succeeds, just with that bit unbranded) and the summary shows what to update here.
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, copyFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RECIPE_DIR = dirname(fileURLToPath(import.meta.url));
 
 // ---- Settings ------------------------------------------------------------------
-const SITE_NAME = "WoWDash";
-// The WoW Keep, WoWDash's Discord.
+const SITE_NAME = "Hit Cap";
+// The WoW Keep, Hit Cap's Discord.
 const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.gg/KK63uWuY7U";
 // Where "source code" points: our build recipe (MIT: the source of what we serve, credited to WoWSims).
 const SOURCE_URL = "https://github.com/therealjonvh/wowdash-sim";
-// The third toolbar link (WoWSims' Patreon spot): back to WoWDash. Relative, so it works on any domain.
+// The third toolbar link (WoWSims' Patreon spot): back to Hit Cap. Relative, so it works on any domain.
 const SITE_HOME = "/";
 
-// WoWDash palette (src/styles/global.css on the site).
+// Hit Cap palette (src/styles/global.css on the site). theme/hitcap-theme.css sets the rest.
 const COLORS = {
   "--color-background": "#0a0c10",
   "--color-surface": "#11151c",
@@ -76,7 +80,7 @@ edit("assets/locales/en/translation.json", "titles and texts", chain(
 edit("ui/sim/constants/other.ts", "links", chain(
   (s) => s.replace(/export const DISCORD_URL = '[^']*';/, `export const DISCORD_URL = '${DISCORD_URL}';`),
   (s) => s.replace(/export const ISSUES_REPO: string = [^;]+;/, "export const ISSUES_REPO: string = '';"),
-  // Toolbar links: our Discord, our source code, and WoWDash itself in the third (labelled) spot,
+  // Toolbar links: our Discord, our source code, and Hit Cap itself in the third (labelled) spot,
   // where WoWSims has Patreon. Keep three entries in this order: their tests read SOCIALS[0..2].
   (s) => s.replace(
     /export const SOCIALS = \[[\s\S]*?\] as const;/,
@@ -102,7 +106,7 @@ edit("ui/app/NoticeNativeSim.tsx", "download pop-up",
   swap("if (!ready || sim.isNative || isDevMode() || hasSeenNotice) return;", "if (true || !ready || sim.isNative || isDevMode() || hasSeenNotice) return;"));
 
 // ---- 4. Page metadata: point search engines and link previews at our site, not wowsims.com --
-// WOWDASH_SITE_ORIGIN = the live site, e.g. https://wowdash.gg (no trailing slash). Until the site has
+// WOWDASH_SITE_ORIGIN = the live site, e.g. https://hitcap.co (no trailing slash). Until the site has
 // its domain, links are left relative (/forever/...), which still keeps them off wowsims.com.
 const ORIGIN = (process.env.WOWDASH_SITE_ORIGIN || "").replace(/\/$/, "");
 edit("tools/vite/spec_pages.mts", "canonical links on spec pages",
@@ -117,7 +121,32 @@ for (const page of ["ui/index.html", "ui/index_template.html"]) {
 edit("ui/index.html", "landing structured data",
   (s) => s.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>[ \t]*\r?\n/, ""));
 
-console.log(`WoWDash branding: ${applied} file(s) changed.`);
+// ---- 5. Hit Cap theme: fonts, panels, tabs, buttons, tables, background pictures ------
+// theme/hitcap-theme.css is copied in and imported after every WoWSims stylesheet (not in a layer,
+// so it wins). Styling only: no layout changes.
+copyFileSync(join(RECIPE_DIR, "theme", "hitcap-theme.css"), "ui/styles/hitcap-theme.css");
+edit("ui/styles/main.css", "theme import", (s) => {
+  if (s.includes("hitcap-theme.css")) return s;
+  const imports = [...s.matchAll(/^@import [^\n]*;[ \t]*$/gm)];
+  if (!imports.length) return s;
+  const last = imports[imports.length - 1];
+  const at = last.index + last[0].length;
+  return s.slice(0, at) + "\n\n/* Hit Cap theme (brand.mjs) */\n@import './hitcap-theme.css';" + s.slice(at);
+});
+
+// Same fonts as the site (Barlow Condensed headings, Inter body, JetBrains Mono numbers), and the Hit Cap icon.
+const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
+\t\t<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+\t\t<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" />
+\t</head>`;
+for (const page of ["ui/index.html", "ui/index_template.html"]) {
+  edit(page, `fonts and icon in ${page}`, chain(
+    (s) => (s.includes("fonts.googleapis.com") ? s : s.replace("</head>", FONTS)),
+    (s) => s.replace(/<link rel="icon"[^>]*\/>/, '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />'),
+  ));
+}
+
+console.log(`Hit Cap branding: ${applied} file(s) changed.`);
 if (missed.length) {
   console.log(`::warning::Branding skipped (WoWSims changed these spots; update brand.mjs): ${missed.join("; ")}`);
 }
