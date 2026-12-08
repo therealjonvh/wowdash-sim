@@ -195,8 +195,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 *::-webkit-scrollbar-thumb { background-color: var(--hc-gold-line); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background-color: var(--hc-gold); }
 
-/* Mists of Pandaria landing page: our glow instead of WoWSims' key art. */
+/* Landing page (the page before you pick a spec): the version's picture under a scrim, then our glow. */
 .bg-landing {
-  background-image: var(--hc-art), linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.5)), var(--hc-ver-bg, none), var(--hc-art), linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
+  background-size: cover !important;
+  background-position: center !important;
   opacity: 1 !important;
 }

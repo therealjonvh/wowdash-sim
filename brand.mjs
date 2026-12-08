@@ -111,6 +111,20 @@ if (!IS_FOREVER) {
   ));
 }
 
+// Forever's landing page: our name and no WoWSims logo in the brand spot, linking back to Hit Cap;
+// no CurseForge install / Patreon badges (the Discord and source links are ours, from constants below).
+if (IS_FOREVER) {
+  edit("assets/locales/en/translation.json", "landing brand name", swap('"wowsims": "WoWSims"', `"wowsims": "${SITE_NAME}"`));
+  edit("ui/app/landing/LandingBrand.tsx", "landing brand", chain(
+    (s) => s.replace(/[ \t]*<img className="ui-landing-brand-logo"[^\n]*\n/, ""),
+    swap("href={WOWSIMS_URL}", "href={`/${'forever'}/sims`} target=\"_top\""),
+  ));
+  edit("ui/app/landing/LandingHeader.tsx", "landing header badges", chain(
+    (s) => s.replace(/[ \t]*<Button href=\{ADDON_URL\}[\s\S]*?<\/Button>\r?\n/, ""),
+    (s) => s.replace(/[ \t]*<Button href=\{PATREON_URL\}[\s\S]*?<\/Button>\r?\n/, ""),
+  ));
+}
+
 // ---- 3. Links: our Discord and source; no Patreon, bug tracker or app download ---
 edit("ui/sim/constants/other.ts", "links", chain(
   (s) => s.replace(/export const DISCORD_URL = '[^']*';/, `export const DISCORD_URL = '${DISCORD_URL}';`),
