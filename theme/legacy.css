@@ -59,9 +59,10 @@ h1, h2, h3, h4, h5, h6,
   background-repeat: no-repeat;
 }
 
-/* Main actions and primary buttons take the version's accent. */
-.btn-primary,
-.sim-sidebar-action-button {
+/* Main actions and primary buttons take the version's accent. Important + the .sim-ui prefix because
+   WoWSims' per-class button colors are in stylesheets that can load after ours. */
+.sim-ui .btn-primary,
+.sim-ui .sim-sidebar-action-button {
   --bs-btn-bg: var(--hc-gold);
   --bs-btn-border-color: var(--hc-gold);
   --bs-btn-color: #0a0a0a;
@@ -70,16 +71,16 @@ h1, h2, h3, h4, h5, h6,
   --bs-btn-hover-color: #0a0a0a;
   --bs-btn-active-bg: var(--hc-text-soft);
   --bs-btn-active-border-color: var(--hc-text-soft);
-  background-color: var(--hc-gold);
-  border-color: var(--hc-gold);
-  color: #0a0a0a;
+  background-color: var(--hc-gold) !important;
+  border-color: var(--hc-gold) !important;
+  color: #0a0a0a !important;
   font-weight: 700;
 }
-.btn-primary:hover,
-.sim-sidebar-action-button:hover {
-  background-color: var(--hc-text);
-  border-color: var(--hc-text);
-  color: #0a0a0a;
+.sim-ui .btn-primary:hover,
+.sim-ui .sim-sidebar-action-button:hover {
+  background-color: var(--hc-text) !important;
+  border-color: var(--hc-text) !important;
+  color: #0a0a0a !important;
 }
 
 /* Tabs, active chips and section titles pick up the accent. */
