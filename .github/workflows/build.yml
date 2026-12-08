@@ -6,7 +6,7 @@
 # A failing version never stops the others, and the site keeps serving the last good file of each.
 # The Hit Cap site downloads these files (npm run sims:fetch) and removes the last outside links.
 #
-# To add a version: add it to VERSIONS in brand.mjs, add theme/versions/<name>.css, and add a matrix line here.
+# To add a version: add it to VERSIONS in brand.mjs (newer interface) or brand-legacy.mjs (older Bootstrap interface), add theme/versions/<name>.css, and add a matrix line here.
 name: Build Hit Cap sim
 
 on:
@@ -15,7 +15,7 @@ on:
             version:
                 description: Which sim to build
                 type: choice
-                options: [all, forever, mop]
+                options: [all, forever, mop, cata]
                 default: all
             ref:
                 description: WoWSims commit, tag or branch to build (applies to the chosen version)
@@ -47,8 +47,9 @@ jobs:
                   # icons: the upstream repo has a `make icons` step (Forever only). cli: its dist build needs wowsimcli.
                   # protoc: 'pinned' reads the version from the repo's own action; otherwise the setup-protoc action.
                   all='[
-                    {"version":"forever","repo":"wowsims/forever","icons":true,"cli":true,"protoc":"pinned"},
-                    {"version":"mop","repo":"wowsims/mop","icons":false,"cli":false,"protoc":"action"}
+                    {"version":"forever","repo":"wowsims/forever","icons":true,"cli":true,"protoc":"pinned","brand":"brand.mjs"},
+                    {"version":"mop","repo":"wowsims/mop","icons":false,"cli":false,"protoc":"action","brand":"brand.mjs"},
+                    {"version":"cata","repo":"wowsims/cata","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"}
                   ]'
                   if [ -z "$CHOSEN" ] || [ "$CHOSEN" = "all" ]; then
                     picked=$(echo "$all" | jq -c '.')
@@ -99,7 +100,7 @@ jobs:
                   HITCAP_VERSION: ${{ matrix.version }}
                   # Set the repository variable SITE_ORIGIN (Settings -> Variables -> Actions) once the site has its domain.
                   WOWDASH_SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
-              run: node ../wowdash/brand.mjs
+              run: node ../wowdash/${{ matrix.brand }}
 
             - name: Install Go
               uses: actions/setup-go@v6

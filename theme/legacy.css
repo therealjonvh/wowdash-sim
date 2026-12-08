@@ -1,0 +1,138 @@
+/*
+  Hit Cap theme for the older WoWSims interface (Cataclysm, Wrath, Classic, Season of Discovery, TBC).
+  Those sims use Bootstrap, so this maps our palette (theme/versions/<name>.css, which sets the --hc-* variables)
+  onto Bootstrap's variables and the few places that paint colors on their own. Styling only: no layout changes.
+  Background pictures are optional files on the Hit Cap site: public/hitcap/bg/<class>.webp or <version>.webp.
+*/
+:root,
+body#bootstrap-overrides {
+  --bs-body-bg: var(--hc-bg);
+  --bs-body-color: var(--hc-text);
+  --bs-link-color: var(--hc-gold);
+  --bs-link-hover-color: var(--hc-text);
+  --bs-border-color: var(--hc-border);
+  --bs-brand: var(--hc-gold);
+  --bs-expansion: var(--hc-accent2);
+  --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body,
+body#bootstrap-overrides {
+  background-color: var(--hc-bg);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Headings and tabs use the version's display font. */
+h1, h2, h3, h4, h5, h6,
+.content-block-title,
+.sim-sidebar-title,
+.sim-title .sim-link-label,
+.sim-link-title,
+.nav-link,
+.sim-tab {
+  font-family: var(--hc-font-display);
+  letter-spacing: 0.02em;
+}
+
+/* Backdrop: our glows over the optional picture over a flat deep color. */
+.sim-ui { --hc-bg-image: var(--hc-ver-bg); }
+.sim-ui[class*="-warrior-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warrior.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-paladin-sim-ui"] { --hc-bg-image: url("/hitcap/bg/paladin.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-hunter-sim-ui"] { --hc-bg-image: url("/hitcap/bg/hunter.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-rogue-sim-ui"] { --hc-bg-image: url("/hitcap/bg/rogue.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-priest-sim-ui"] { --hc-bg-image: url("/hitcap/bg/priest.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-shaman-sim-ui"] { --hc-bg-image: url("/hitcap/bg/shaman.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-mage-sim-ui"] { --hc-bg-image: url("/hitcap/bg/mage.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-warlock-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warlock.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-druid-sim-ui"] { --hc-bg-image: url("/hitcap/bg/druid.webp"), var(--hc-ver-bg); }
+.sim-ui[class*="-death-knight-sim-ui"] { --hc-bg-image: url("/hitcap/bg/death-knight.webp"), var(--hc-ver-bg); }
+
+.sim-bg {
+  background-color: var(--hc-bg-deep);
+  background-image:
+    var(--hc-art),
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+    var(--hc-bg-image),
+    linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+/* Main actions and primary buttons take the version's accent. */
+.btn-primary,
+.sim-sidebar-action-button {
+  --bs-btn-bg: var(--hc-gold);
+  --bs-btn-border-color: var(--hc-gold);
+  --bs-btn-color: #0a0a0a;
+  --bs-btn-hover-bg: var(--hc-text);
+  --bs-btn-hover-border-color: var(--hc-text);
+  --bs-btn-hover-color: #0a0a0a;
+  --bs-btn-active-bg: var(--hc-text-soft);
+  --bs-btn-active-border-color: var(--hc-text-soft);
+  background-color: var(--hc-gold);
+  border-color: var(--hc-gold);
+  color: #0a0a0a;
+  font-weight: 700;
+}
+.btn-primary:hover,
+.sim-sidebar-action-button:hover {
+  background-color: var(--hc-text);
+  border-color: var(--hc-text);
+  color: #0a0a0a;
+}
+
+/* Tabs, active chips and section titles pick up the accent. */
+.nav-link.active,
+.nav-tabs .nav-link.active {
+  color: var(--hc-gold);
+  border-color: var(--hc-gold);
+}
+.nav-link:hover { color: var(--hc-text); }
+.content-block-title,
+.sim-sidebar-title { color: var(--hc-text); border-bottom-color: var(--hc-gold-line); }
+.form-control,
+.form-select {
+  background-color: var(--hc-panel);
+  border-color: var(--hc-border);
+  color: var(--hc-text);
+}
+.form-control:focus,
+.form-select:focus { border-color: var(--hc-gold); box-shadow: 0 0 0 0.15rem var(--hc-gold-bg); }
+.modal-content,
+.dropdown-menu,
+.tippy-box {
+  background-color: var(--hc-panel);
+  border-color: var(--hc-border-strong);
+}
+* { scrollbar-color: var(--hc-gold-line) var(--hc-bg); }
+*::-webkit-scrollbar-thumb { background-color: var(--hc-gold-line); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background-color: var(--hc-gold); }
+
+/* Tabs and preset chips: one consistent look in the version's accent (WoWSims colors these per class). */
+.nav-link { color: var(--hc-text-soft); }
+.nav-link.active { color: var(--hc-gold); }
+.btn-outline-primary,
+.preset-picker .btn {
+  --bs-btn-color: var(--hc-text);
+  --bs-btn-border-color: var(--hc-border-strong);
+  --bs-btn-hover-bg: var(--hc-gold-bg);
+  --bs-btn-hover-border-color: var(--hc-gold);
+  --bs-btn-hover-color: var(--hc-gold);
+  --bs-btn-active-bg: var(--hc-gold);
+  --bs-btn-active-border-color: var(--hc-gold);
+  --bs-btn-active-color: #0a0a0a;
+}
+.btn-outline-primary.active,
+.btn-check:checked + .btn-outline-primary,
+.preset-picker .btn.active {
+  background-color: var(--hc-gold);
+  border-color: var(--hc-gold);
+  color: #0a0a0a;
+}
+
+/* Saved preset / gear-set chips. */
+.saved-data-set-chip { border-color: var(--hc-border-strong) !important; }
+.saved-data-set-chip:hover { border-color: var(--hc-gold) !important; }
+.saved-data-set-chip.active { background-color: var(--hc-gold) !important; border-color: var(--hc-gold) !important; color: #0a0a0a; }
+.saved-data-set-chip.active .saved-data-set-name { color: #0a0a0a; }
