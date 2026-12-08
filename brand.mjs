@@ -35,7 +35,7 @@ const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.gg/KK63u
 // Where "source code" points: our build recipe (MIT: the source of what we serve, credited to WoWSims).
 const SOURCE_URL = "https://github.com/therealjonvh/wowdash-sim";
 // The third toolbar link (WoWSims' Patreon spot): back to Hit Cap. Relative, so it works on any domain.
-const SITE_HOME = "/";
+const SITE_HOME = `/${VERSION}/sims`; // the sim is its own page now, so "Hit Cap" leads back to that version's sim picker
 // FontAwesome name for that link's icon: Forever has a Battle.net glyph, Mop only ships a fixed icon list.
 const HOME_ICON = IS_FOREVER ? "battle-net" : "globe";
 
@@ -106,7 +106,7 @@ if (!IS_FOREVER) {
     (s) => s.replace(/[ \t]*<img className="mr-4 w-24 max-md:w-12" src="\/mop\/assets\/img\/WoW-Simulator-Icon\.png" alt="" \/>\r?\n/, ""),
     (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
     swap('href="https://github.com/wowsims/mop"', `href="${SOURCE_URL}"`),
-    swap('href="https://patreon.com/wowsims"\n\t\t\t\t\t\t\t\ttarget="_blank"\n\t\t\t\t\t\t\t\trel="noreferrer"', 'href="/"'),
+    swap('href="https://patreon.com/wowsims"\n\t\t\t\t\t\t\t\ttarget="_blank"\n\t\t\t\t\t\t\t\trel="noreferrer"', `href="${SITE_HOME}"`),
     swap('<Icon name="patreon" style="brands" size="2x" className="mr-2" />', '<Icon name="globe" size="2x" className="mr-2" />'),
   ));
 }

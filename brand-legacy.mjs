@@ -20,6 +20,7 @@ if (!LABELS[VERSION]) {
   process.exit(1);
 }
 const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.gg/KK63uWuY7U";
+const SITE_HOME = `/${VERSION}/sims`; // back to that version's sim picker
 const SOURCE_URL = "https://github.com/therealjonvh/wowdash-sim";
 const ORIGIN = (process.env.WOWDASH_SITE_ORIGIN || "").replace(/\/$/, "");
 
@@ -54,7 +55,7 @@ edit("ui/index.html", "landing title and welcome text", chain(
   (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
   (s) => s.replace(/href="https:\/\/github\.com\/wowsims\/[a-z]+"/, `href="${SOURCE_URL}"`),
   (s) => s.replace(/<a href="https:\/\/patreon\.com\/wowsims" target="_blank" class="nav-link link-alt">\s*<i class="patreon-link fab fa-patreon fa-2x me-2"><\/i>\s*<span class="fs-4 d-md-none d-lg-block">Support our devs<\/span>/,
-    `<a href="/" class="nav-link link-alt">\n\t\t\t\t\t\t\t\t\t<i class="patreon-link fas fa-globe fa-2x me-2"></i>\n\t\t\t\t\t\t\t\t\t<span class="fs-4 d-md-none d-lg-block">Back to ${SITE_NAME}</span>`),
+    `<a href="${SITE_HOME}" class="nav-link link-alt">\n\t\t\t\t\t\t\t\t\t<i class="patreon-link fas fa-globe fa-2x me-2"></i>\n\t\t\t\t\t\t\t\t\t<span class="fs-4 d-md-none d-lg-block">Back to ${SITE_NAME}</span>`),
   // Our theme and fonts on the landing page too.
   (s) => (s.includes("hitcap-theme.css") ? s : s.replace('<link rel="stylesheet" href="/scss/homepage/index.scss">', `<link rel="stylesheet" href="/scss/homepage/index.scss">\n\t\t<link rel="stylesheet" href="/scss/hitcap-theme.css">\n\t\t${FONTS}`)),
 ));
@@ -64,7 +65,7 @@ edit("ui/core/components/social_links.tsx", "social links", chain(
   (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
   swap("href={REPO_URL}", `href="${SOURCE_URL}"`),
   swap("Contribute on GitHub", "Source code (built on the open-source WoWSims engine)"),
-  swap('href="https://patreon.com/wowsims" target="_blank"', 'href="/"'),
+  swap('href="https://patreon.com/wowsims" target="_blank"', `href="${SITE_HOME}"`),
   swap("Support us on Patreon", `Back to ${SITE_NAME}`),
   swap('<i className="fab fa-patreon fa-lg" /> Patreon', `<i className="fas fa-globe fa-lg" /> ${SITE_NAME}`),
 ));
