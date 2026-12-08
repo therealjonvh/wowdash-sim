@@ -96,6 +96,21 @@ edit("assets/locales/en/translation.json", "titles and texts", chain(
   (s) => (IS_FOREVER ? s : s.replace(/Welcome to WoWSims - ([^!"]+)!/g, `Welcome to the ${SITE_NAME} sim for $1!`)),
 ));
 
+// Mists of Pandaria's landing page (the page before you pick a spec): our name, logo and links, no Patreon.
+if (!IS_FOREVER) {
+  edit("assets/locales/en/translation.json", "landing header texts", chain(
+    swap('"wowsims": "WoWSims"', `"wowsims": "${SITE_NAME}"`),
+    swap('"supportDevs": "Support our devs"', `"supportDevs": "Back to ${SITE_NAME}"`),
+  ));
+  edit("ui/app/landing/LandingHeader.tsx", "landing header links and logo", chain(
+    swap('src="/mop/assets/img/WoW-Simulator-Icon.png"', 'src="/favicon.svg"'),
+    (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
+    swap('href="https://github.com/wowsims/mop"', `href="${SOURCE_URL}"`),
+    swap('href="https://patreon.com/wowsims"\n\t\t\t\t\t\t\t\ttarget="_blank"\n\t\t\t\t\t\t\t\trel="noreferrer"', 'href="/"'),
+    swap('<Icon name="patreon" style="brands" size="2x" className="mr-2" />', '<Icon name="globe" size="2x" className="mr-2" />'),
+  ));
+}
+
 // ---- 3. Links: our Discord and source; no Patreon, bug tracker or app download ---
 edit("ui/sim/constants/other.ts", "links", chain(
   (s) => s.replace(/export const DISCORD_URL = '[^']*';/, `export const DISCORD_URL = '${DISCORD_URL}';`),

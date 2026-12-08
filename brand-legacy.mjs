@@ -36,6 +36,10 @@ function edit(file, label, fn) {
 const swap = (from, to) => (s) => (s.includes(from) ? s.replace(from, to) : s);
 const chain = (...fns) => (s) => fns.reduce((acc, f) => f(acc), s);
 
+const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
+\t\t<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+\t\t<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Marcellus&display=swap" />`;
+
 // 1. Names: "WoWSims - Cataclysm" becomes "Hit Cap Sim · Cataclysm".
 const rename = (s) => s.replace(/WoWSims - ([A-Za-z][^<"'`!]*)/g, `${SITE_NAME} Sim · $1`);
 edit("ui/core/components/sim_title_dropdown.tsx", "sim title", rename);
@@ -44,6 +48,15 @@ edit("ui/index.html", "landing title and welcome text", chain(
   (s) => s.replace("Welcome to Hit Cap Sim · ", `Welcome to the ${SITE_NAME} sim for `),
   (s) => s.replace(/https:\/\/www\.wowsims\.com/g, ORIGIN),
   (s) => s.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>[ \t]*\r?\n/, ""),
+  // Landing page header: our name and logo, our links, Hit Cap instead of Patreon.
+  (s) => s.replace(/<img class="wowsims-logo" src="[^"]*">/, '<img class="wowsims-logo" src="/favicon.svg">'),
+  (s) => s.replace('<h2 class="wowsims-title">WoWSims</h2>', `<h2 class="wowsims-title">${SITE_NAME}</h2>`),
+  (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
+  (s) => s.replace(/href="https:\/\/github\.com\/wowsims\/[a-z]+"/, `href="${SOURCE_URL}"`),
+  (s) => s.replace(/<a href="https:\/\/patreon\.com\/wowsims" target="_blank" class="nav-link link-alt">\s*<i class="patreon-link fab fa-patreon fa-2x me-2"><\/i>\s*<span class="fs-4 d-md-none d-lg-block">Support our devs<\/span>/,
+    `<a href="/" class="nav-link link-alt">\n\t\t\t\t\t\t\t\t\t<i class="patreon-link fas fa-globe fa-2x me-2"></i>\n\t\t\t\t\t\t\t\t\t<span class="fs-4 d-md-none d-lg-block">Back to ${SITE_NAME}</span>`),
+  // Our theme and fonts on the landing page too.
+  (s) => (s.includes("hitcap-theme.css") ? s : s.replace('<link rel="stylesheet" href="/scss/homepage/index.scss">', `<link rel="stylesheet" href="/scss/homepage/index.scss">\n\t\t<link rel="stylesheet" href="/scss/hitcap-theme.css">\n\t\t${FONTS}`)),
 ));
 
 // 2. Links: our Discord, our source code, and Hit Cap in WoWSims' Patreon spot.
@@ -70,9 +83,6 @@ edit("ui/core/components/sim_header.tsx", "toolbar buttons", chain(
   const palette = existsSync(versionFile) ? readFileSync(versionFile, "utf8") : "";
   writeFileSync("ui/scss/hitcap-theme.css", `/* ---- ${LABELS[VERSION]} palette ---- */\n${palette}\n\n${legacy}`);
 }
-const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
-\t\t<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-\t\t<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Marcellus&display=swap" />`;
 edit("ui/index_template.html", "theme and fonts on sim pages", chain(
   (s) => (s.includes("hitcap-theme.css") ? s
     : s.replace(/(<link rel="stylesheet" href="\.\.\/\.\.\/scss\/sims\/@@CLASS@@\/@@SPEC@@\/index\.scss" \/>)/,

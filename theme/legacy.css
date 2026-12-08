@@ -136,3 +136,12 @@ h1, h2, h3, h4, h5, h6,
 .saved-data-set-chip:hover { border-color: var(--hc-gold) !important; }
 .saved-data-set-chip.active { background-color: var(--hc-gold) !important; border-color: var(--hc-gold) !important; color: #0a0a0a; }
 .saved-data-set-chip.active .saved-data-set-name { color: #0a0a0a; }
+
+/* Landing page (before you pick a spec): our glow instead of WoWSims' key art, our title styling. */
+.homepage-image {
+  background-image: var(--hc-art), linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
+  background-size: cover;
+}
+.wowsims-title { color: var(--hc-gold) !important; font-family: var(--hc-font-display); }
+.expansion-title { color: var(--hc-accent2) !important; font-family: var(--hc-font-display); }
+body.bg-black { background-color: var(--hc-bg) !important; }
