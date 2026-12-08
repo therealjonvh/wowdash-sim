@@ -1,0 +1,24 @@
+/*
+  Season of Discovery: arcane teal and rune violet over deep blue-black.
+  Colors are our own picks, inspired by each version's logo and key-art colors. No Blizzard art.
+  Optional picture for this version: Hit Cap site public/hitcap/bg/sod.webp (a missing file is skipped).
+*/
+:root {
+  --hc-bg: #080b12;
+  --hc-bg-deep: #05070c;
+  --hc-panel: #0f1520;
+  --hc-panel-alt: #131b2a;
+  --hc-raised: #182235;
+  --hc-border: #223049;
+  --hc-border-strong: #35507a;
+  --hc-text: #e8f1fb;
+  --hc-text-soft: #c9d8ea;
+  --hc-muted: #93a8c4;
+  --hc-gold: #4fd6cf;
+  --hc-gold-bg: #0f2528;
+  --hc-gold-line: #245c5d;
+  --hc-accent2: #a584ff;
+  --hc-font-display: "Cinzel", "Times New Roman", serif;
+  --hc-art: radial-gradient(ellipse 40% 40% at 15% 20%, rgba(165,132,255,.14), transparent 70%), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(79,214,207,.15), transparent 70%), radial-gradient(circle at 50% 50%, transparent 0 60%, rgba(79,214,207,.03) 61% 62%, transparent 63%);
+  --hc-ver-bg: url("/hitcap/bg/sod.webp");
+}

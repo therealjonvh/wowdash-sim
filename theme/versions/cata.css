@@ -1,0 +1,24 @@
+/*
+  Cataclysm: Deathwing ember orange and molten red over smoky near-black.
+  Colors are our own picks, inspired by each version's logo and key-art colors. No Blizzard art.
+  Optional picture for this version: Hit Cap site public/hitcap/bg/cata.webp (a missing file is skipped).
+*/
+:root {
+  --hc-bg: #0d0807;
+  --hc-bg-deep: #080504;
+  --hc-panel: #170e0b;
+  --hc-panel-alt: #1e1310;
+  --hc-raised: #261915;
+  --hc-border: #3a2520;
+  --hc-border-strong: #5b392d;
+  --hc-text: #f6eae3;
+  --hc-text-soft: #e0cfc4;
+  --hc-muted: #b59b8d;
+  --hc-gold: #ff7a2b;
+  --hc-gold-bg: #2c150a;
+  --hc-gold-line: #7a3a18;
+  --hc-accent2: #e0382b;
+  --hc-font-display: "Cinzel", "Times New Roman", serif;
+  --hc-art: radial-gradient(ellipse 90% 45% at 50% 112%, rgba(255,122,43,.22), transparent 70%), radial-gradient(ellipse 40% 30% at 15% 100%, rgba(224,56,43,.18), transparent 70%), radial-gradient(ellipse 60% 30% at 80% -5%, rgba(255,160,80,.07), transparent 70%);
+  --hc-ver-bg: url("/hitcap/bg/cata.webp");
+}

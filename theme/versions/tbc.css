@@ -1,0 +1,24 @@
+/*
+  The Burning Crusade (old TBC sim): same Outland look as Forever.
+  Colors are our own picks, inspired by each version's logo and key-art colors. No Blizzard art.
+  Optional picture for this version: Hit Cap site public/hitcap/bg/tbc.webp (a missing file is skipped).
+*/
+:root {
+  --hc-bg: #090c0a;
+  --hc-bg-deep: #060806;
+  --hc-panel: #101611;
+  --hc-panel-alt: #141c15;
+  --hc-raised: #182118;
+  --hc-border: #26332a;
+  --hc-border-strong: #3c5043;
+  --hc-text: #e9f1eb;
+  --hc-text-soft: #cddacf;
+  --hc-muted: #9bb09f;
+  --hc-gold: #9be23c;
+  --hc-gold-bg: #16230f;
+  --hc-gold-line: #42651f;
+  --hc-accent2: #ff8a2a;
+  --hc-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --hc-art: radial-gradient(ellipse 45% 35% at 85% 12%, rgba(255,138,42,.12), transparent 70%), radial-gradient(ellipse 80% 30% at 50% 108%, rgba(155,226,60,.16), transparent 70%), repeating-linear-gradient(115deg, rgba(155,226,60,.025) 0 2px, transparent 2px 22px);
+  --hc-ver-bg: url("/hitcap/bg/tbc.webp");
+}

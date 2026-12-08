@@ -1,0 +1,24 @@
+/*
+  Mists of Pandaria: jade green with sunset gold over deep teal-black.
+  Colors are our own picks, inspired by each version's logo and key-art colors. No Blizzard art.
+  Optional picture for this version: Hit Cap site public/hitcap/bg/mop.webp (a missing file is skipped).
+*/
+:root {
+  --hc-bg: #060f0e;
+  --hc-bg-deep: #040a09;
+  --hc-panel: #0e1a18;
+  --hc-panel-alt: #122320;
+  --hc-raised: #162c28;
+  --hc-border: #21403a;
+  --hc-border-strong: #32615a;
+  --hc-text: #e7f6f2;
+  --hc-text-soft: #c9e3dc;
+  --hc-muted: #8fb6ac;
+  --hc-gold: #3fd0a8;
+  --hc-gold-bg: #0d2a24;
+  --hc-gold-line: #1f6354;
+  --hc-accent2: #f0b43c;
+  --hc-font-display: "Marcellus", "Cinzel", "Times New Roman", serif;
+  --hc-art: radial-gradient(ellipse 60% 35% at 50% -8%, rgba(240,180,60,.15), transparent 70%), radial-gradient(ellipse 90% 40% at 50% 110%, rgba(63,208,168,.16), transparent 70%), radial-gradient(ellipse 50% 25% at 20% 40%, rgba(255,255,255,.03), transparent 70%);
+  --hc-ver-bg: url("/hitcap/bg/mop.webp");
+}

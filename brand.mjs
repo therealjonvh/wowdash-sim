@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Hit Cap branding for the WoWSims Forever source. Run from the WoWSims checkout before building:
- *   node ../wowdash/brand.mjs
+ * Hit Cap branding for a WoWSims source checkout (Forever, Mists of Pandaria, ...). Run from that checkout
+ * before building, with HITCAP_VERSION set (default: forever):
+ *   HITCAP_VERSION=mop node ../wowdash/brand.mjs
  *
  * Every change is a targeted find-and-replace, so WoWSims updates elsewhere never conflict.
  * If WoWSims moves something we look for, that change is skipped with a warning (the build
@@ -15,12 +16,28 @@ const RECIPE_DIR = dirname(fileURLToPath(import.meta.url));
 
 // ---- Settings ------------------------------------------------------------------
 const SITE_NAME = "Hit Cap";
+
+// One entry per WoWSims game version we build. `theme/versions/<theme>.css` holds that version's palette.
+// forever is the original setup; every other version only adds to it.
+const VERSIONS = {
+  forever: { theme: "forever", label: "Forever", legacy: false },
+  mop: { theme: "mop", label: "Mists of Pandaria", legacy: false },
+};
+const VERSION = process.env.HITCAP_VERSION || "forever";
+if (!VERSIONS[VERSION]) {
+  console.error(`Unknown HITCAP_VERSION "${VERSION}". Known: ${Object.keys(VERSIONS).join(", ")}`);
+  process.exit(1);
+}
+const V = VERSIONS[VERSION];
+const IS_FOREVER = VERSION === "forever";
 // The WoW Keep, Hit Cap's Discord.
 const DISCORD_URL = process.env.WOWDASH_DISCORD_URL || "https://discord.gg/KK63uWuY7U";
 // Where "source code" points: our build recipe (MIT: the source of what we serve, credited to WoWSims).
 const SOURCE_URL = "https://github.com/therealjonvh/wowdash-sim";
 // The third toolbar link (WoWSims' Patreon spot): back to Hit Cap. Relative, so it works on any domain.
 const SITE_HOME = "/";
+// FontAwesome name for that link's icon: Forever has a Battle.net glyph, Mop only ships a fixed icon list.
+const HOME_ICON = IS_FOREVER ? "battle-net" : "globe";
 
 // Hit Cap palette (src/styles/global.css on the site). theme/hitcap-theme.css sets the rest.
 const COLORS = {
@@ -74,24 +91,28 @@ edit("assets/locales/en/translation.json", "titles and texts", chain(
   swap('"discord": "Join us on Discord"', '"discord": "Join The WoW Keep on Discord"'),
   swap('"github": "Contribute on GitHub"', `"github": "Source code (built on the open-source WoWSims engine)"`),
   swap('"patreon": "Support us on Patreon"', `"patreon": "Back to ${SITE_NAME}"`),
+  // Other versions: "WoWSims - <name>" becomes "Hit Cap Sim · <name>" (Forever's titles are handled above).
+  (s) => (IS_FOREVER ? s : s.replace(/"title": "WoWSims - ([^"]+)"/, `"title": "${SITE_NAME} Sim · $1"`)),
+  (s) => (IS_FOREVER ? s : s.replace(/Welcome to WoWSims - ([^!"]+)!/, `Welcome to the ${SITE_NAME} sim for $1!`)),
 ));
 
 // ---- 3. Links: our Discord and source; no Patreon, bug tracker or app download ---
 edit("ui/sim/constants/other.ts", "links", chain(
   (s) => s.replace(/export const DISCORD_URL = '[^']*';/, `export const DISCORD_URL = '${DISCORD_URL}';`),
+  // Older-style files hard-code the Discord link inside SOCIALS; the block below replaces it either way.
   (s) => s.replace(/export const ISSUES_REPO: string = [^;]+;/, "export const ISSUES_REPO: string = '';"),
   // Toolbar links: our Discord, our source code, and Hit Cap itself in the third (labelled) spot,
   // where WoWSims has Patreon. Keep three entries in this order: their tests read SOCIALS[0..2].
   (s) => s.replace(
     /export const SOCIALS = \[[\s\S]*?\] as const;/,
     `export const SOCIALS = [
-	{ key: 'discord', href: DISCORD_URL, className: 'ui-social-link', icon: 'discord', tooltip: 'info.discord' },
+	{ key: 'discord', href: '${DISCORD_URL}', className: 'ui-social-link', icon: 'discord', tooltip: 'info.discord' },
 	{ key: 'github', href: '${SOURCE_URL}', className: 'ui-social-link', icon: 'github', tooltip: 'info.github' },
 	{
 		key: 'patreon',
 		href: '${SITE_HOME}',
 		className: 'ui-social-link',
-		icon: 'battle-net',
+		icon: '${HOME_ICON}',
 		tooltip: 'info.patreon',
 		label: ' ${SITE_NAME}',
 	},
@@ -102,6 +123,12 @@ edit("ui/sim/constants/other.ts", "links", chain(
 // The "download the desktop sim" button and pop-up point at WoWSims' own app releases.
 edit("ui/app/header/SimToolbar/SimToolbar.tsx", "toolbar download button",
   swap("{!isNative() && <ToolbarItem href={REPO_RELEASES_URL}", "{false && !isNative() && <ToolbarItem href={REPO_RELEASES_URL}"));
+// Mists of Pandaria shows a bug-report button that points at WoWSims' issue tracker (Forever hides it through ISSUES_REPO).
+if (!IS_FOREVER) {
+  edit("ui/app/header/SimToolbar/SimToolbar.tsx", "toolbar bug-report button",
+    swap("<ToolbarItem href={REPO_CHOOSE_NEW_ISSUE_URL} icon=\"bug\" tooltip={i18n.t('info.bug_report')} />",
+         "{false && <ToolbarItem href={REPO_CHOOSE_NEW_ISSUE_URL} icon=\"bug\" tooltip={i18n.t('info.bug_report')} />}"));
+}
 edit("ui/app/NoticeNativeSim.tsx", "download pop-up",
   swap("if (!ready || sim.isNative || isDevMode() || hasSeenNotice) return;", "if (true || !ready || sim.isNative || isDevMode() || hasSeenNotice) return;"));
 
@@ -122,10 +149,19 @@ edit("ui/index.html", "landing structured data",
   (s) => s.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>[ \t]*\r?\n/, ""));
 
 // ---- 5. Hit Cap theme: fonts, panels, tabs, buttons, tables, background pictures ------
-// theme/hitcap-theme.css is copied in and imported after every WoWSims stylesheet (not in a layer,
+// theme/hitcap-theme.css (shared) plus theme/versions/<version>.css (that game version's palette and
+// backdrop) are copied in as one file and imported after every WoWSims stylesheet (not in a layer,
 // so it wins). Styling only: no layout changes.
-copyFileSync(join(RECIPE_DIR, "theme", "hitcap-theme.css"), "ui/styles/hitcap-theme.css");
-edit("ui/styles/main.css", "theme import", (s) => {
+{
+  const base = readFileSync(join(RECIPE_DIR, "theme", "hitcap-theme.css"), "utf8");
+  const versionFile = join(RECIPE_DIR, "theme", "versions", `${V.theme}.css`);
+  if (!existsSync(versionFile)) missed.push(`version palette (${versionFile} not found)`);
+  const palette = existsSync(versionFile) ? readFileSync(versionFile, "utf8") : "";
+  writeFileSync("ui/styles/hitcap-theme.css", `${base}\n\n/* ---- ${V.label} palette ---- */\n${palette}`);
+}
+// Forever's entry stylesheet is main.css; Mop's is style.css.
+const ENTRY_CSS = ["ui/styles/main.css", "ui/styles/style.css"].find((f) => existsSync(f)) || "ui/styles/main.css";
+edit(ENTRY_CSS, "theme import", (s) => {
   if (s.includes("hitcap-theme.css")) return s;
   const imports = [...s.matchAll(/^@import [^\n]*;[ \t]*$/gm)];
   if (!imports.length) return s;
@@ -137,7 +173,7 @@ edit("ui/styles/main.css", "theme import", (s) => {
 // Same fonts as the site (Barlow Condensed headings, Inter body, JetBrains Mono numbers), and the Hit Cap icon.
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 \t\t<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-\t\t<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" />
+\t\t<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Marcellus&display=swap" />
 \t</head>`;
 for (const page of ["ui/index.html", "ui/index_template.html"]) {
   edit(page, `fonts and icon in ${page}`, chain(
@@ -146,7 +182,7 @@ for (const page of ["ui/index.html", "ui/index_template.html"]) {
   ));
 }
 
-console.log(`Hit Cap branding: ${applied} file(s) changed.`);
+console.log(`Hit Cap branding (${VERSION}): ${applied} file(s) changed.`);
 if (missed.length) {
   console.log(`::warning::Branding skipped (WoWSims changed these spots; update brand.mjs): ${missed.join("; ")}`);
 }

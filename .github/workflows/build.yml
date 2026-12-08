@@ -1,16 +1,24 @@
-# Builds the Hit Cap Forever sim from WoWSims' source and publishes it as the "latest" release.
+# Builds the Hit Cap sims from WoWSims' source and publishes each one on the "latest" release.
 #
-# Each run checks out a fresh copy of wowsims/forever (so there is never anything to merge),
-# applies our patches from patches/ and our branding (brand.mjs), builds it with icons decoded from Blizzard's game files,
-# and attaches forever.tar.gz to the release. The Hit Cap site downloads that file
-# (npm run sims:fetch) and removes the last outside links before serving it.
+# One job per game version (the matrix below). Each job checks out a fresh copy of that WoWSims repo
+# (so there is never anything to merge), applies our patches from patches/ and our branding (brand.mjs,
+# with that version's palette from theme/versions/), builds it, and attaches <version>.tar.gz to the release.
+# A failing version never stops the others, and the site keeps serving the last good file of each.
+# The Hit Cap site downloads these files (npm run sims:fetch) and removes the last outside links.
+#
+# To add a version: add it to VERSIONS in brand.mjs, add theme/versions/<name>.css, and add a matrix line here.
 name: Build Hit Cap sim
 
 on:
     workflow_dispatch:
         inputs:
+            version:
+                description: Which sim to build
+                type: choice
+                options: [all, forever, mop]
+                default: all
             ref:
-                description: WoWSims commit, tag or branch to build
+                description: WoWSims commit, tag or branch to build (applies to the chosen version)
                 default: master
     schedule:
         # Mondays, 4:23 am Eastern: picks up the week's class fixes and patch updates.
@@ -26,7 +34,35 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
+    plan:
+        name: Choose versions
+        runs-on: ubuntu-latest
+        outputs:
+            matrix: ${{ steps.pick.outputs.matrix }}
+        steps:
+            - id: pick
+              env:
+                  CHOSEN: ${{ inputs.version }}
+              run: |
+                  # icons: the upstream repo has a `make icons` step (Forever only). cli: its dist build needs wowsimcli.
+                  # protoc: 'pinned' reads the version from the repo's own action; otherwise the setup-protoc action.
+                  all='[
+                    {"version":"forever","repo":"wowsims/forever","icons":true,"cli":true,"protoc":"pinned"},
+                    {"version":"mop","repo":"wowsims/mop","icons":false,"cli":false,"protoc":"action"}
+                  ]'
+                  if [ -z "$CHOSEN" ] || [ "$CHOSEN" = "all" ]; then
+                    picked=$(echo "$all" | jq -c '.')
+                  else
+                    picked=$(echo "$all" | jq -c --arg v "$CHOSEN" '[.[] | select(.version == $v)]')
+                  fi
+                  echo "matrix={\"include\":$picked}" >> "$GITHUB_OUTPUT"
+
     build:
+        name: Build ${{ matrix.version }}
+        needs: plan
+        strategy:
+            fail-fast: false
+            matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
         runs-on: ubuntu-latest
         timeout-minutes: 60
         env:
@@ -41,7 +77,7 @@ jobs:
             - name: Checkout WoWSims source
               uses: actions/checkout@v5
               with:
-                  repository: wowsims/forever
+                  repository: ${{ matrix.repo }}
                   ref: ${{ inputs.ref || 'master' }}
                   path: sim
                   # The build names the commit and each spec's last change from the history.
@@ -60,6 +96,7 @@ jobs:
             - name: Hit Cap branding
               working-directory: sim
               env:
+                  HITCAP_VERSION: ${{ matrix.version }}
                   # Set the repository variable SITE_ORIGIN (Settings -> Variables -> Actions) once the site has its domain.
                   WOWDASH_SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
               run: node ../wowdash/brand.mjs
@@ -70,7 +107,19 @@ jobs:
                   go-version-file: sim/go.mod
                   cache-dependency-path: sim/go.sum
 
+            - name: Install protoc (Mop)
+              if: matrix.protoc == 'action'
+              uses: arduino/setup-protoc@v3
+              with:
+                  version: 3.x
+                  repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Install protoc Go plugin (Mop)
+              if: matrix.protoc == 'action'
+              run: go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+
             - name: Install protoc
+              if: matrix.protoc == 'pinned'
               run: |
                   v=$(grep -A3 "^    version:" sim/.github/actions/setup-protoc/action.yml | grep -oE "default: '[0-9.]+'" | grep -oE "[0-9.]+")
                   curl -fsSL --retry 5 -o "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$v/protoc-$v-linux-x86_64.zip"
@@ -95,6 +144,7 @@ jobs:
               run: npm ci
 
             - name: Restore icons
+              if: matrix.icons
               id: icons-cache
               uses: actions/cache@v4
               with:
@@ -102,7 +152,7 @@ jobs:
                   key: icons-${{ hashFiles('sim/assets/database/db.bin', 'sim/assets/database/leftover_db.bin', 'sim/tools/icons/**') }}
 
             - name: Decode icons from Blizzard's game files
-              if: steps.icons-cache.outputs.cache-hit != 'true'
+              if: matrix.icons && steps.icons-cache.outputs.cache-hit != 'true'
               working-directory: sim
               continue-on-error: true
               timeout-minutes: 15
@@ -113,29 +163,35 @@ jobs:
               run: |
                   # Generated Go code the CLI needs (make icons also makes it, but is skipped when icons are cached).
                   make sim/core/proto/api.pb.go
-                  go build -o "$RUNNER_TEMP/wowsimcli" ./cmd/wowsimcli
-                  WOWSIMCLI="$RUNNER_TEMP/wowsimcli" make dist/forever/.dirstamp
+                  if [ "${{ matrix.cli }}" = "true" ]; then
+                    go build -o "$RUNNER_TEMP/wowsimcli" ./cmd/wowsimcli
+                    export WOWSIMCLI="$RUNNER_TEMP/wowsimcli"
+                  fi
+                  make dist/${{ matrix.version }}/.dirstamp
 
             - name: Package
               run: |
                   sha=$(git -C sim rev-parse HEAD)
-                  cat > sim/dist/forever/WOWDASH-BUILD.json <<EOF
-                  {"wowsims_commit": "$sha", "recipe_commit": "${{ github.sha }}", "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+                  v="${{ matrix.version }}"
+                  cat > "sim/dist/$v/WOWDASH-BUILD.json" <<EOF
+                  {"version": "$v", "wowsims_repo": "${{ matrix.repo }}", "wowsims_commit": "$sha", "recipe_commit": "${{ github.sha }}", "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
                   EOF
-                  cp sim/LICENSE sim/dist/forever/WOWSIMS-LICENSE.txt
-                  tar -czf forever.tar.gz -C sim/dist forever
-                  ls -lh forever.tar.gz
+                  cp sim/LICENSE "sim/dist/$v/WOWSIMS-LICENSE.txt"
+                  tar -czf "$v.tar.gz" -C sim/dist "$v"
+                  ls -lh "$v.tar.gz"
                   echo "SHA=$sha" >> "$GITHUB_ENV"
-                  echo "ICONS=$(ls sim/dist/forever/assets/icons 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
+                  echo "ICONS=$(ls "sim/dist/$v/assets/icons" 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
 
             - name: Publish release "latest"
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  notes="Built from wowsims/forever@${SHA} with Hit Cap recipe ${GITHUB_SHA}. ${ICONS} icons decoded from Blizzard's game files."
+                  v="${{ matrix.version }}"
+                  notes="Hit Cap sim builds: one .tar.gz per game version. Each contains WOWDASH-BUILD.json naming the WoWSims commit and recipe commit it was built from."
                   if gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-                    gh release upload latest forever.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
-                    gh release edit latest --notes "$notes" --repo "$GITHUB_REPOSITORY"
+                    gh release upload latest "$v.tar.gz" --clobber --repo "$GITHUB_REPOSITORY"
                   else
-                    gh release create latest forever.tar.gz --title "Hit Cap Forever sim" --notes "$notes" --target wowdash --repo "$GITHUB_REPOSITORY"
+                    gh release create latest "$v.tar.gz" --title "Hit Cap sims" --notes "$notes" --target wowdash --repo "$GITHUB_REPOSITORY" \
+                      || gh release upload latest "$v.tar.gz" --clobber --repo "$GITHUB_REPOSITORY"
                   fi
+                  gh release edit latest --title "Hit Cap sims" --notes "$notes" --repo "$GITHUB_REPOSITORY" || true

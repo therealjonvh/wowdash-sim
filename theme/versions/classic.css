@@ -1,0 +1,24 @@
+/*
+  Classic Era (vanilla): aged gold and parchment on warm leather browns, crimson accents.
+  Colors are our own picks, inspired by each version's logo and key-art colors. No Blizzard art.
+  Optional picture for this version: Hit Cap site public/hitcap/bg/classic.webp (a missing file is skipped).
+*/
+:root {
+  --hc-bg: #0e0b08;
+  --hc-bg-deep: #090705;
+  --hc-panel: #17120d;
+  --hc-panel-alt: #1d1710;
+  --hc-raised: #241c13;
+  --hc-border: #3a2e20;
+  --hc-border-strong: #57442d;
+  --hc-text: #f2e9d8;
+  --hc-text-soft: #dbcdb5;
+  --hc-muted: #ab9c82;
+  --hc-gold: #dcb467;
+  --hc-gold-bg: #2a2010;
+  --hc-gold-line: #6a5128;
+  --hc-accent2: #b8402f;
+  --hc-font-display: "Cinzel", "Times New Roman", serif;
+  --hc-art: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(220,180,103,.10), transparent 75%), radial-gradient(ellipse 120% 50% at 50% 115%, rgba(184,64,47,.14), transparent 70%), repeating-linear-gradient(0deg, rgba(255,235,200,.018) 0 1px, transparent 1px 5px);
+  --hc-ver-bg: url("/hitcap/bg/classic.webp");
+}
