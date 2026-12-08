@@ -15,7 +15,7 @@ on:
             version:
                 description: Which sim to build
                 type: choice
-                options: [all, forever, mop, cata]
+                options: [all, forever, mop, cata, wotlk, classic, sod]
                 default: all
             ref:
                 description: WoWSims commit, tag or branch to build (applies to the chosen version)
@@ -49,7 +49,10 @@ jobs:
                   all='[
                     {"version":"forever","repo":"wowsims/forever","icons":true,"cli":true,"protoc":"pinned","brand":"brand.mjs"},
                     {"version":"mop","repo":"wowsims/mop","icons":false,"cli":false,"protoc":"action","brand":"brand.mjs"},
-                    {"version":"cata","repo":"wowsims/cata","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"}
+                    {"version":"cata","repo":"wowsims/cata","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"},
+                    {"version":"wotlk","repo":"wowsims/wotlk","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"},
+                    {"version":"classic","repo":"wowsims/classic","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"},
+                    {"version":"sod","repo":"wowsims/sod","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"}
                   ]'
                   if [ -z "$CHOSEN" ] || [ "$CHOSEN" = "all" ]; then
                     picked=$(echo "$all" | jq -c '.')

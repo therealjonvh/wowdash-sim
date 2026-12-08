@@ -34,6 +34,11 @@ function edit(file, label, fn) {
   writeFileSync(file, after);
   applied++;
 }
+// Same edit, but the file is .tsx in some repos and .ts in others.
+function editFirst(files, label, fn) {
+  const file = files.find((f) => existsSync(f)) ?? files[0];
+  return edit(file, label, fn);
+}
 const swap = (from, to) => (s) => (s.includes(from) ? s.replace(from, to) : s);
 const chain = (...fns) => (s) => fns.reduce((acc, f) => f(acc), s);
 
@@ -43,7 +48,7 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 
 // 1. Names: "WoWSims - Cataclysm" becomes "Hit Cap Sim · Cataclysm".
 const rename = (s) => s.replace(/WoWSims - ([A-Za-z][^<"'`!]*)/g, `${SITE_NAME} Sim · $1`);
-edit("ui/core/components/sim_title_dropdown.tsx", "sim title", rename);
+editFirst(["ui/core/components/sim_title_dropdown.tsx", "ui/core/components/sim_title_dropdown.ts"], "sim title", rename);
 edit("ui/index.html", "landing title and welcome text", chain(
   rename,
   (s) => s.replace("Welcome to Hit Cap Sim · ", `Welcome to the ${SITE_NAME} sim for `),
@@ -69,7 +74,7 @@ edit("ui/core/components/social_links.tsx", "social links", chain(
   swap("Support us on Patreon", `Back to ${SITE_NAME}`),
   swap('<i className="fab fa-patreon fa-lg" /> Patreon', `<i className="fas fa-globe fa-lg" /> ${SITE_NAME}`),
 ));
-edit("ui/core/individual_sim_ui.tsx", "discord link", (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL));
+editFirst(["ui/core/individual_sim_ui.tsx", "ui/core/individual_sim_ui.ts"], "discord link", (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL));
 // The download-the-desktop-app and bug-report buttons point at WoWSims' own releases and issue tracker.
 edit("ui/core/components/sim_header.tsx", "toolbar buttons", chain(
   (s) => s.replace(/(\n\s*)this\.addDownloadBinaryLink\(\);/, "$1// Hit Cap: download button hidden (brand-legacy.mjs)"),
