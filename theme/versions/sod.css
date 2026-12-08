@@ -20,5 +20,5 @@
   --hc-accent2: #a584ff;
   --hc-font-display: "Cinzel", "Times New Roman", serif;
   --hc-art: radial-gradient(ellipse 40% 40% at 15% 20%, rgba(165,132,255,.14), transparent 70%), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(79,214,207,.15), transparent 70%), radial-gradient(circle at 50% 50%, transparent 0 60%, rgba(79,214,207,.03) 61% 62%, transparent 63%);
-  --hc-ver-bg: url("/hitcap/bg/sod.webp");
+  --hc-ver-bg: none;
 }

@@ -36,23 +36,11 @@ h1, h2, h3, h4, h5, h6,
 
 /* Backdrop: our glows over the optional picture over a flat deep color. */
 .sim-ui { --hc-bg-image: var(--hc-ver-bg); }
-.sim-ui[class*="-warrior-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warrior.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-paladin-sim-ui"] { --hc-bg-image: url("/hitcap/bg/paladin.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-hunter-sim-ui"] { --hc-bg-image: url("/hitcap/bg/hunter.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-rogue-sim-ui"] { --hc-bg-image: url("/hitcap/bg/rogue.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-priest-sim-ui"] { --hc-bg-image: url("/hitcap/bg/priest.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-shaman-sim-ui"] { --hc-bg-image: url("/hitcap/bg/shaman.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-mage-sim-ui"] { --hc-bg-image: url("/hitcap/bg/mage.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-warlock-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warlock.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-druid-sim-ui"] { --hc-bg-image: url("/hitcap/bg/druid.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-death-knight-sim-ui"] { --hc-bg-image: url("/hitcap/bg/death-knight.webp"), var(--hc-ver-bg); }
 
 .sim-bg {
   background-color: var(--hc-bg-deep);
   background-image:
     var(--hc-art),
-    linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
-    var(--hc-bg-image),
     linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
   background-size: cover;
   background-position: center top;

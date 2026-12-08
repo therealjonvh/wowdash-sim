@@ -38,7 +38,7 @@
   /* Extra backdrop layers (gradients) that give each game version its own look. */
   --hc-art: linear-gradient(transparent, transparent);
   /* The version's own background picture on the site, if one exists (a missing file is skipped). */
-  --hc-ver-bg: url("/hitcap/bg/default.webp");
+  --hc-ver-bg: none;
 
   /* Background picture shown behind the sim (overridden per class below). */
   --hc-bg-image: var(--hc-ver-bg);
@@ -84,7 +84,7 @@
   --color-primary-disabled-foreground: var(--hc-bg);
 
   --theme-background-color: var(--hc-bg-deep);
-  --theme-background-opacity: 0.3;
+  --theme-background-opacity: 0.84;
   --theme-background-image:
     var(--hc-bg-image),
     var(--hc-art),
@@ -98,17 +98,6 @@
 [data-testid="sim-bg"] { background-position: center top; }
 
 /* Per-class pictures, falling back to the version's picture. Add or remove lines freely; a missing file is skipped. */
-.sim-ui[class*="-warrior-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warrior.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-paladin-sim-ui"] { --hc-bg-image: url("/hitcap/bg/paladin.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-hunter-sim-ui"] { --hc-bg-image: url("/hitcap/bg/hunter.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-rogue-sim-ui"] { --hc-bg-image: url("/hitcap/bg/rogue.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-priest-sim-ui"] { --hc-bg-image: url("/hitcap/bg/priest.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-shaman-sim-ui"] { --hc-bg-image: url("/hitcap/bg/shaman.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-mage-sim-ui"] { --hc-bg-image: url("/hitcap/bg/mage.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-warlock-sim-ui"] { --hc-bg-image: url("/hitcap/bg/warlock.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-druid-sim-ui"] { --hc-bg-image: url("/hitcap/bg/druid.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-monk-sim-ui"] { --hc-bg-image: url("/hitcap/bg/monk.webp"), var(--hc-ver-bg); }
-.sim-ui[class*="-death-knight-sim-ui"] { --hc-bg-image: url("/hitcap/bg/death-knight.webp"), var(--hc-ver-bg); }
 
 /* ---- Type ------------------------------------------------------------------- */
 body {
@@ -195,10 +184,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 *::-webkit-scrollbar-thumb { background-color: var(--hc-gold-line); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background-color: var(--hc-gold); }
 
-/* Landing page (the page before you pick a spec): the version's picture under a scrim, then our glow. */
+/* Landing page (the page before you pick a spec): our glow instead of WoWSims' key art. */
 .bg-landing {
-  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.5)), var(--hc-ver-bg, none), var(--hc-art), linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
-  background-size: cover !important;
-  background-position: center !important;
+  background-image: var(--hc-art), linear-gradient(var(--hc-bg), var(--hc-bg-deep)) !important;
   opacity: 1 !important;
+}
+
+/* Sim header bar in the version's color (like each expansion's own logo color). */
+.h-sim-header, .sim-header {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--hc-gold) 26%, var(--hc-bg)), color-mix(in srgb, var(--hc-gold) 6%, var(--hc-bg))) !important;
+  border-bottom: 2px solid var(--hc-gold) !important;
 }

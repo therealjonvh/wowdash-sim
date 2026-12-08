@@ -20,5 +20,5 @@
   --hc-accent2: #ff8a2a;
   --hc-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --hc-art: radial-gradient(ellipse 45% 35% at 85% 12%, rgba(255,138,42,.12), transparent 70%), radial-gradient(ellipse 80% 30% at 50% 108%, rgba(155,226,60,.16), transparent 70%), repeating-linear-gradient(115deg, rgba(155,226,60,.025) 0 2px, transparent 2px 22px);
-  --hc-ver-bg: url("/hitcap/bg/tbc.webp");
+  --hc-ver-bg: none;
 }
