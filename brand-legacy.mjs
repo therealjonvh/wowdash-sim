@@ -49,7 +49,7 @@ edit("ui/index.html", "landing title and welcome text", chain(
   (s) => s.replace(/https:\/\/www\.wowsims\.com/g, ORIGIN),
   (s) => s.replace(/[ \t]*<script type="application\/ld\+json">[\s\S]*?<\/script>[ \t]*\r?\n/, ""),
   // Landing page header: our name and logo, our links, Hit Cap instead of Patreon.
-  (s) => s.replace(/<img class="wowsims-logo" src="[^"]*">/, '<img class="wowsims-logo" src="/favicon.svg">'),
+  (s) => s.replace(/[ \t]*<img class="wowsims-logo" src="[^"]*">\r?\n/, ""),
   (s) => s.replace('<h2 class="wowsims-title">WoWSims</h2>', `<h2 class="wowsims-title">${SITE_NAME}</h2>`),
   (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
   (s) => s.replace(/href="https:\/\/github\.com\/wowsims\/[a-z]+"/, `href="${SOURCE_URL}"`),
