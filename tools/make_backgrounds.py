@@ -71,7 +71,7 @@ def embers(img, n, color, seed=11, y0=0.35):
         d.ellipse([x-s,y-s,x+s,y+s],fill=(*c,a))
     return np.asarray(im,float)
 
-def finish(img, name, vignette=0.55, dark=1.0):
+def finish(img, name, vignette=0.55, dark=1.75):
     y,x = np.mgrid[0:H,0:W]
     v = 1 - vignette*(((x-W/2)/(W*0.62))**2 + ((y-H*0.45)/(H*0.75))**2)
     img = img*np.clip(v,0.25,1)[...,None]*dark
@@ -92,13 +92,13 @@ def poly(img, pts, color, alpha=1.0, blur=0):
     if blur: ov = ov.filter(ImageFilter.GaussianBlur(blur))
     return np.asarray(Image.alpha_composite(im,ov).convert('RGB'),float)
 
-import os; os.makedirs("out",exist_ok=True)
+import os; os.makedirs('out',exist_ok=True)
 
 def mop():   # jade mountains, mist, pagoda silhouettes
     img = vgrad('#0b2b2a','#05110f',0.9)
     img += glow(1300,330,700,320,'#f0b43c',0.55) + glow(560,200,600,260,'#3fd0a8',0.35)
     img = clouds(img,'#79e0c4',46,420,2,0.1,0.55)
-    img = stars(img,70,'#d9fff1',0.35,1.0)
+    img = stars(img,70,'#d9fff1',0.35)
     far = ridge(560,95,0.55,21,[(300,170,170),(900,200,230),(1550,170,190),(1800,140,120)])
     img = layer(img,far,'#0e3a36',0.55,'#3fd0a8')
     mid = ridge(690,70,0.55,22,[(500,150,150),(1250,190,210)])
@@ -116,7 +116,7 @@ def mop():   # jade mountains, mist, pagoda silhouettes
     pagoda(420, 735, 0.6, '#071e1b')
     near = ridge(860,55,0.5,23,[(150,220,120),(1700,260,150)])
     img = layer(img,near,'#041412',0.25,'#145c50')
-    finish(img,'mop',0.5,1.0)
+    finish(img,'mop',0.5)
 
 def cata():  # volcanic dusk, lava glow, embers
     img = vgrad('#1b0a07','#0a0403',0.8)
@@ -136,7 +136,7 @@ def cata():  # volcanic dusk, lava glow, embers
         d.line(pts,fill=(255,122,43,int(70+r.random()*120)),width=int(1+r.random()*2.5))
     img = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8)),float)
     img = embers(img,260,'#ffb070',12,0.25)
-    finish(img,'cata',0.55,1.0)
+    finish(img,'cata',0.55)
 
 def wotlk(): # ice, aurora, spire
     img = vgrad('#07131f','#03070d',0.9)
@@ -148,7 +148,7 @@ def wotlk(): # ice, aurora, spire
         a = np.exp(-((y-cy)/(46+18*np.sin(x*0.004+i)))**2)*(0.35+0.65*noise(300,3,40+i))
         img += a[...,None]*hexrgb(c)*s*60/60*1.0
     img += glow(960,150,900,300,'#6cc4ff',0.18)
-    img = stars(img,220,'#e8f4ff',0.55,1.0)
+    img = stars(img,220,'#e8f4ff',0.55)
     far = ridge(650,110,0.6,41,[(500,200,240),(1350,170,200),(1750,120,140)])
     img = layer(img,far,'#0d2236',0.55,'#6cc4ff')
     mid = ridge(760,70,0.6,42,[(900,230,190)])
@@ -161,7 +161,7 @@ def wotlk(): # ice, aurora, spire
     img = clouds(img,'#bfe0ff',20,320,8,0.62,0.85)
     near = ridge(880,50,0.55,43)
     img = layer(img,near,'#050c14',0.35,'#a8d4f4')
-    finish(img,'wotlk',0.5,1.0)
+    finish(img,'wotlk',0.5)
 
 def classic(): # golden dawn over rolling hills and a keep
     img = vgrad('#2a1a10','#0d0906',0.85)
@@ -181,7 +181,7 @@ def classic(): # golden dawn over rolling hills and a keep
     near = ridge(870,45,0.5,53,[(300,260,60)])
     img = layer(img,near,'#0c0705',0.3,'#6b4a22')
     img = embers(img,90,'#ffd89a',14,0.3)
-    finish(img,'classic',0.55,1.0)
+    finish(img,'classic',0.55)
 
 def sod():  # arcane teal moon over a runed circle
     img = vgrad('#08142a','#040711',0.9)
@@ -207,13 +207,13 @@ def sod():  # arcane teal moon over a runed circle
         d.rectangle([x-4,y-9,x+4,y+1],fill=(165,132,255,170))
     ov=ov.filter(ImageFilter.GaussianBlur(0.9))
     img = np.asarray(Image.alpha_composite(im,ov).convert('RGB'),float)
-    finish(img,'sod',0.5,1.0)
+    finish(img,'sod',0.5)
 
 def tbc():  # shattered sky, fel green, floating islands
     img = vgrad('#1a0f2a','#07090a',0.85)
     img += glow(1300,260,800,300,'#9be23c',0.45) + glow(420,330,520,240,'#ff8a2a',0.35)
     img = clouds(img,'#b0521e',40,340,7,0.1,0.65)
-    img = stars(img,120,'#f3ffd6',0.5,1.0)
+    img = stars(img,120,'#f3ffd6',0.5)
     # floating islands
     r = np.random.default_rng(71)
     for (cx,cy,w,h,c) in ((420,300,230,120,'#150e12'),(1500,230,300,150,'#120d12'),(1000,420,150,80,'#150e12'),(1750,500,110,60,'#150e12')):
@@ -226,13 +226,13 @@ def tbc():  # shattered sky, fel green, floating islands
     near = ridge(880,55,0.55,73,[(500,200,90)])
     img = layer(img,near,'#070707',0.3,'#4a2a18')
     img = embers(img,160,'#b6ff5a',15,0.3)
-    finish(img,'tbc',0.55,1.0)
+    finish(img,'tbc',0.55)
 
 def forever(): # fel-green portal arch under a violet sky
     img = vgrad('#120a24','#050806',0.85)
     img += glow(960,520,520,420,'#9be23c',0.55) + glow(1500,250,500,220,'#9b6cff',0.35)
     img = clouds(img,'#4a2a8a',34,420,3,0.1,0.6)
-    img = stars(img,150,'#eaffd0',0.5,1.0)
+    img = stars(img,150,'#eaffd0',0.5)
     far = ridge(720,80,0.55,81,[(250,220,150),(1650,260,180)])
     img = layer(img,far,'#0d0a16',0.5,'#6b4ad0')
     # arch
@@ -249,7 +249,7 @@ def forever(): # fel-green portal arch under a violet sky
     near = ridge(900,50,0.55,82,[(960,420,10)])
     img = layer(img,near,'#050706',0.3,'#2c6a24')
     img = embers(img,120,'#c7ff70',16,0.35)
-    finish(img,'forever',0.55,1.0)
+    finish(img,'forever',0.55)
 
 for fn in (mop,cata,wotlk,classic,sod,tbc,forever):
     if len(sys.argv)>1 and fn.__name__ not in sys.argv[1:]: continue

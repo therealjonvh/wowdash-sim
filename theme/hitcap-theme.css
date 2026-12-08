@@ -84,7 +84,7 @@
   --color-primary-disabled-foreground: var(--hc-bg);
 
   --theme-background-color: var(--hc-bg-deep);
-  --theme-background-opacity: 0.5;
+  --theme-background-opacity: 0.3;
   --theme-background-image:
     var(--hc-bg-image),
     var(--hc-art),
