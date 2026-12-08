@@ -192,6 +192,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 /* Sim header bar in the version's color (like each expansion's own logo color). */
 .h-sim-header, .sim-header {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--hc-gold) 26%, var(--hc-bg)), color-mix(in srgb, var(--hc-gold) 6%, var(--hc-bg))) !important;
-  border-bottom: 2px solid var(--hc-gold) !important;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--hc-header, var(--hc-gold)) 30%, var(--hc-bg)), color-mix(in srgb, var(--hc-header, var(--hc-gold)) 8%, var(--hc-bg))) !important;
+  border-bottom: 2px solid var(--hc-header, var(--hc-gold)) !important;
 }

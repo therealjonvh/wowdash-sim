@@ -52,7 +52,7 @@ jobs:
                     {"version":"cata","repo":"wowsims/cata","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"},
                     {"version":"wotlk","repo":"wowsims/wotlk","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"},
                     {"version":"classic","repo":"wowsims/classic","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"},
-                    {"version":"sod","repo":"wowsims/sod","icons":false,"cli":false,"protoc":"action","brand":"brand-legacy.mjs"}
+                    {"version":"sod","repo":"wowsims/sod","icons":false,"cli":false,"protoc":"action","pgg":"v1.34.2","brand":"brand-legacy.mjs"}
                   ]'
                   if [ -z "$CHOSEN" ] || [ "$CHOSEN" = "all" ]; then
                     picked=$(echo "$all" | jq -c '.')
@@ -120,7 +120,7 @@ jobs:
 
             - name: Install protoc Go plugin (Mop)
               if: matrix.protoc == 'action'
-              run: go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+              run: go install google.golang.org/protobuf/cmd/protoc-gen-go@${{ matrix.pgg || 'latest' }}
 
             - name: Install protoc
               if: matrix.protoc == 'pinned'
