@@ -194,3 +194,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 * { scrollbar-color: var(--hc-gold-line) var(--hc-bg); }
 *::-webkit-scrollbar-thumb { background-color: var(--hc-gold-line); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background-color: var(--hc-gold); }
+
+/* Credit line: Hit Cap sims are built on the open-source WoWSims engine. */
+.sim-sidebar-socials::after {
+  content: "Based on the open-source WoWSims engine";
+  display: block;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--hc-muted);
+  opacity: 0.85;
+}
