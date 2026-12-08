@@ -92,8 +92,8 @@ edit("assets/locales/en/translation.json", "titles and texts", chain(
   swap('"github": "Contribute on GitHub"', `"github": "Source code (built on the open-source WoWSims engine)"`),
   swap('"patreon": "Support us on Patreon"', `"patreon": "Back to ${SITE_NAME}"`),
   // Other versions: "WoWSims - <name>" becomes "Hit Cap Sim · <name>" (Forever's titles are handled above).
-  (s) => (IS_FOREVER ? s : s.replace(/"title": "WoWSims - ([^"]+)"/, `"title": "${SITE_NAME} Sim · $1"`)),
-  (s) => (IS_FOREVER ? s : s.replace(/Welcome to WoWSims - ([^!"]+)!/, `Welcome to the ${SITE_NAME} sim for $1!`)),
+  (s) => (IS_FOREVER ? s : s.replace(/"title": "WoWSims - ([^"]+)"/g, `"title": "${SITE_NAME} Sim · $1"`)),
+  (s) => (IS_FOREVER ? s : s.replace(/Welcome to WoWSims - ([^!"]+)!/g, `Welcome to the ${SITE_NAME} sim for $1!`)),
 ));
 
 // ---- 3. Links: our Discord and source; no Patreon, bug tracker or app download ---
