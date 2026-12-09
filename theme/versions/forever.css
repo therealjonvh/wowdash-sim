@@ -1,25 +1,25 @@
 /*
-  WoW Forever (Burning Crusade / Outland): fel green with arcane violet, near-black green panels.
+  WoW Forever (Burning Crusade / Outland): Hit Cap blue (#007ea6) with arcane violet, near-black blue-grey panels.
   Colors are our own picks, inspired by each version's logo and key-art colors. No Blizzard art.
   Optional picture for this version: Hit Cap site public/hitcap/bg/forever.webp (a missing file is skipped).
 */
 :root {
-  --hc-bg: #090c0a;
-  --hc-bg-deep: #060806;
-  --hc-panel: #101611;
-  --hc-panel-alt: #141c15;
-  --hc-raised: #182118;
-  --hc-border: #26332a;
-  --hc-border-strong: #3c5043;
-  --hc-text: #e9f1eb;
-  --hc-text-soft: #cddacf;
-  --hc-muted: #9bb09f;
-  --hc-gold: #9be23c;
-  --hc-gold-bg: #16230f;
-  --hc-gold-line: #42651f;
-  --hc-header: #007ea6; /* header bar color (Jon's pick); buttons and links stay fel green */
+  --hc-bg: #080b0e;
+  --hc-bg-deep: #05080a;
+  --hc-panel: #0e1419;
+  --hc-panel-alt: #121a21;
+  --hc-raised: #162029;
+  --hc-border: #223440;
+  --hc-border-strong: #385466;
+  --hc-text: #e8f1f6;
+  --hc-text-soft: #c9dbe5;
+  --hc-muted: #8fa9b8;
+  --hc-gold: #007ea6;
+  --hc-gold-bg: #0a2330;
+  --hc-gold-line: #0b5873;
+  --hc-header: #007ea6; /* header bar color (Jon's pick) */
   --hc-accent2: #9b6cff;
   --hc-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --hc-art: radial-gradient(ellipse 45% 35% at 85% 12%, rgba(155,108,255,.13), transparent 70%), radial-gradient(ellipse 80% 30% at 50% 108%, rgba(155,226,60,.16), transparent 70%), repeating-linear-gradient(115deg, rgba(155,226,60,.025) 0 2px, transparent 2px 22px);
+  --hc-art: radial-gradient(ellipse 45% 35% at 85% 12%, rgba(155,108,255,.13), transparent 70%), radial-gradient(ellipse 80% 30% at 50% 108%, rgba(0,126,166,.2), transparent 70%), repeating-linear-gradient(115deg, rgba(0,126,166,.03) 0 2px, transparent 2px 22px);
   --hc-ver-bg: none;
 }
