@@ -22,6 +22,7 @@ const SITE_NAME = "Hit Cap";
 const VERSIONS = {
   forever: { theme: "forever", label: "Forever", legacy: false },
   mop: { theme: "mop", label: "Mists of Pandaria", legacy: false },
+  tbc: { theme: "tbc", label: "The Burning Crusade", legacy: false },
 };
 const VERSION = process.env.HITCAP_VERSION || "forever";
 if (!VERSIONS[VERSION]) {
@@ -103,7 +104,7 @@ if (!IS_FOREVER) {
     swap('"supportDevs": "Support our devs"', `"supportDevs": "Back to ${SITE_NAME}"`),
   ));
   edit("ui/app/landing/LandingHeader.tsx", "landing header links and logo", chain(
-    (s) => s.replace(/[ \t]*<img className="mr-4 w-24 max-md:w-12" src="\/mop\/assets\/img\/WoW-Simulator-Icon\.png" alt="" \/>\r?\n/, ""),
+    (s) => s.replace(/[ \t]*<img className="mr-4 w-24 max-md:w-12" src="\/[a-z]+\/assets\/img\/WoW-Simulator-Icon\.png" alt="" \/>\r?\n/, ""),
     (s) => s.replace(/https:\/\/discord\.gg\/[A-Za-z0-9]+/g, DISCORD_URL),
     swap('href="https://github.com/wowsims/mop"', `href="${SOURCE_URL}"`),
     swap('href="https://patreon.com/wowsims"\n\t\t\t\t\t\t\t\ttarget="_blank"\n\t\t\t\t\t\t\t\trel="noreferrer"', `href="${SITE_HOME}"`),
