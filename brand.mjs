@@ -126,6 +126,14 @@ if (IS_FOREVER) {
   ));
 }
 
+// Forever's tour pop-up: the WoWSims crossed swords above "Welcome" become a Hit Cap wordmark.
+if (IS_FOREVER) {
+  edit("ui/app/SimOnboarding/SimOnboarding.tsx", "tour logo", swap(
+    `<img className="size-16 self-center" src={LOGO} alt="" data-testid="tour-logo" />`,
+    `<div className="self-center text-4xl font-bold uppercase tracking-wider" style={{ fontFamily: "'Barlow Condensed', sans-serif", lineHeight: 1 }} aria-hidden="true" data-testid="tour-logo">Hit<span style={{ color: '#007ea6' }}>Cap</span></div>`,
+  ));
+}
+
 // ---- 3. Links: our Discord and source; no Patreon, bug tracker or app download ---
 edit("ui/sim/constants/other.ts", "links", chain(
   (s) => s.replace(/export const DISCORD_URL = '[^']*';/, `export const DISCORD_URL = '${DISCORD_URL}';`),
